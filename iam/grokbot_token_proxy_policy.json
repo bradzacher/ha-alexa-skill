@@ -1,0 +1,29 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "TokenProxyFunction",
+      "Effect": "Allow",
+      "Action": [
+        "lambda:CreateFunction", "lambda:GetFunction", "lambda:UpdateFunctionCode",
+        "lambda:UpdateFunctionConfiguration", "lambda:InvokeFunction", "lambda:DeleteFunction",
+        "lambda:CreateFunctionUrlConfig", "lambda:GetFunctionUrlConfig", "lambda:UpdateFunctionUrlConfig",
+        "lambda:DeleteFunctionUrlConfig", "lambda:AddPermission", "lambda:GetPolicy", "lambda:RemovePermission"
+      ],
+      "Resource": "arn:aws:lambda:us-west-2:<ACCOUNT_ID>:function:ha-alexa-token-proxy"
+    },
+    {
+      "Sid": "PassExistingBasicRole",
+      "Effect": "Allow",
+      "Action": "iam:PassRole",
+      "Resource": "arn:aws:iam::<ACCOUNT_ID>:role/ha-alexa-smart-home-lambda-role",
+      "Condition": {"StringEquals": {"iam:PassedToService": "lambda.amazonaws.com"}}
+    },
+    {
+      "Sid": "TokenProxyLogsRead",
+      "Effect": "Allow",
+      "Action": ["logs:DescribeLogStreams", "logs:GetLogEvents", "logs:FilterLogEvents"],
+      "Resource": "arn:aws:logs:us-west-2:<ACCOUNT_ID>:log-group:/aws/lambda/ha-alexa-token-proxy:*"
+    }
+  ]
+}

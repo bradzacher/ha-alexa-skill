@@ -1,0 +1,29 @@
+# Lock wrappers for Alexa voice-PIN control (added 2026-10-25).
+# locked = cover closed (reed closed); anything else (open/opening/closing/unknown) = unlocked.
+# unlock -> cover.open_cover, lock -> cover.close_cover (covers already guard on reed state).
+template:
+  - lock:
+      - name: Garage Door Voice
+        unique_id: alexa_voice_lock_garage_door
+        state: "{{ 'locked' if is_state('cover.garage_door', 'closed') else 'unlocked' }}"
+        availability: "{{ states('cover.garage_door') not in ['unavailable', 'unknown'] }}"
+        lock:
+          - action: cover.close_cover
+            target:
+              entity_id: cover.garage_door
+        unlock:
+          - action: cover.open_cover
+            target:
+              entity_id: cover.garage_door
+      - name: Slider Gate Voice
+        unique_id: alexa_voice_lock_slider_gate
+        state: "{{ 'locked' if is_state('cover.slider_gate', 'closed') else 'unlocked' }}"
+        availability: "{{ states('cover.slider_gate') not in ['unavailable', 'unknown'] }}"
+        lock:
+          - action: cover.close_cover
+            target:
+              entity_id: cover.slider_gate
+        unlock:
+          - action: cover.open_cover
+            target:
+              entity_id: cover.slider_gate

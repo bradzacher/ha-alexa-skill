@@ -1,0 +1,27 @@
+# Example Home Assistant alexa: block for this skill (locale en-AU).
+# client_id / client_secret stay in secrets.yaml. Do not commit real values.
+# Endpoint is Amazon's Far East events API (used with en-AU).
+alexa:
+  smart_home:
+    locale: en-AU
+    endpoint: https://api.fe.amazonalexa.com/v3/events
+    client_id: !secret alexa_client_id
+    client_secret: !secret alexa_client_secret
+    # Only the voice-PIN lock wrappers (docs/ha/alexa_voice_locks.yaml) are exposed,
+    # plus the fireplace climate entity.
+    # en-AU has no garage-door open-by-voice; LockController unlock (with voice code) is supported.
+    filter:
+      include_entities:
+        - lock.garage_door_voice
+        - lock.slider_gate_voice
+        - climate.real_flame_fireplace
+    entity_config:
+      lock.garage_door_voice:
+        name: Garage Door
+        display_categories: SMARTLOCK
+      lock.slider_gate_voice:
+        name: Slider Gate
+        display_categories: SMARTLOCK
+      climate.real_flame_fireplace:
+        name: Fireplace
+        display_categories: THERMOSTAT
