@@ -60,7 +60,10 @@ try:
         Environment=env,
     )["FunctionArn"]
 except lam.exceptions.ResourceConflictException:
+    # Update code only. Do not pass Environment/MemorySize/Timeout here —
+    # those would reset live settings (e.g. memory) on every deploy.
     arn = lam.get_function(FunctionName=FN)["Configuration"]["FunctionArn"]
+    lam.update_function_code(FunctionName=FN, ZipFile=buf.getvalue())
 print("ARN", arn)
 if len(sys.argv) > 1:
     lam.add_permission(
@@ -71,8 +74,26 @@ if len(sys.argv) > 1:
         EventSourceToken=sys.argv[1],
     )
     print("Alexa Smart Home trigger added for", sys.argv[1])
+def _wait_until_ready() -> None:
+    # grokbot cannot call GetFunctionConfiguration, which the boto waiters use.
+    # Poll GetFunction instead.
+    deadline = time.time() + 120
+    while time.time() < deadline:
+        cfg = lam.get_function(FunctionName=FN)["Configuration"]
+        state = cfg.get("State")
+        status = cfg.get("LastUpdateStatus")
+        if state == "Active" and status in ("Successful", None):
+            return
+        if status == "Failed" or state == "Failed":
+            raise SystemExit(
+                f"Function not ready: State={state} LastUpdateStatus={status} "
+                f"{cfg.get('LastUpdateStatusReason', '')}"
+            )
+        time.sleep(2)
+    raise SystemExit("Timed out waiting for function to become Active")
+
 # Reachability: Discovery with a dummy token -> HA should answer 401 -> INVALID_AUTHORIZATION_CREDENTIAL
-lam.get_waiter("function_active_v2").wait(FunctionName=FN)
+_wait_until_ready()
 ev = {
     "directive": {
         "header": {

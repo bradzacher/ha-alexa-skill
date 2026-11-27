@@ -96,7 +96,9 @@ def _is_warmup_event(event: Any) -> bool:
 def _handle_warmup() -> dict[str, Any]:
     """Cheap unauthenticated GET to keep the TLS session to HA alive.
 
-    GET /api/ returns 401 without a token; no HA token is used or stored.
+    GET /manifest.json is a public frontend asset and returns 200 without a
+    token. Do not use /api/ here: Home Assistant logs an unauthenticated
+    call as invalid authentication. No HA token is used or stored.
     """
     base_url = os.environ.get('BASE_URL')
     if base_url is None:
@@ -104,9 +106,10 @@ def _handle_warmup() -> dict[str, Any]:
         raise ValueError('BASE_URL environment variable must be set')
     base_url = base_url.rstrip('/')
     try:
-        response = _http_request('GET', f'{base_url}/api/')
+        response = _http_request('GET', f'{base_url}/manifest.json')
+        ok = response.status == 200
         _logger.info('Warmup request completed with status %s', response.status)
-        return {'warmup': True, 'ok': True, 'status': response.status}
+        return {'warmup': True, 'ok': ok, 'status': response.status}
     except Exception as exc:
         _logger.exception('Warmup request failed: %s', type(exc).__name__)
         return {'warmup': True, 'ok': False, 'error': type(exc).__name__}

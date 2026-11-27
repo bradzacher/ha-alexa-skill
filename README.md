@@ -6,7 +6,7 @@ The skill Lambda is a derivative of [jasonacox/ha-alexa-smart-home](https://gith
 
 ## Layout
 
-- `lambda/lambda_function.py` — Alexa Smart Home skill. Forwards directives to Home Assistant's `/api/alexa/smart_home` endpoint. Also handles a cheap warmup event.
+- `lambda/lambda_function.py` — Alexa Smart Home skill. Forwards directives to Home Assistant's `/api/alexa/smart_home` endpoint. Also handles a cheap warmup event (`{"warmup": true}`), which does an unauthenticated GET of `/manifest.json` (expects 200) so it does not trip Home Assistant's invalid-auth log. No HA token is used for warmup.
 - `lambda/deploy_lambda.py` — creates or updates the `ha-alexa-smart-home` function (python3.13, arm64, us-west-2) and its basic-logging IAM role, optionally adds the Alexa trigger, then runs a dummy Discovery invoke.
 - `token_proxy/lambda_function.py` — small HTTPS shim for Alexa account linking. Exposes a Lambda Function URL and forwards only `POST /auth/token` to Home Assistant. Logs no bodies or tokens, and does not send `X-Forwarded-For` (HA returns 400 for untrusted proxies). Used because HA's token endpoint is not on :443.
 - `token_proxy/deploy_token_proxy.py` — creates or updates `ha-alexa-token-proxy` with a public Function URL, reusing the skill Lambda's role.
